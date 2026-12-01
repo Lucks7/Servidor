@@ -1,0 +1,113 @@
+/* =====================================================================
+   VERSÃO CELULAR (body.mobile) — HUD compacto + controles de toque
+   ===================================================================== */
+body.mobile { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
+body.mobile * { -webkit-tap-highlight-color: transparent; }
+body:not(.mobile) #controles-toque, body:not(.mobile) #gire-celular { display: none !important; }
+
+/* ---------- gire o celular ---------- */
+#gire-celular { position: fixed; inset: 0; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #07040c; color: #f7e2a2; text-align: center; padding: 30px; }
+#gire-celular b { font-family: var(--fonte-t); font-size: 24px; letter-spacing: 2px; }
+#gire-celular span { color: #a69eb6; font-size: 14px; }
+#gire-celular .gc-ico { font-size: 64px; animation: gcGira 2.2s ease-in-out infinite; }
+@keyframes gcGira { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { body.mobile #gire-celular { display: flex; } }
+
+/* ---------- topo ---------- */
+body.mobile #hud-retrato { transform: scale(.62); transform-origin: top left; top: max(6px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left)); }
+body.mobile #hud-zona { display: none; }
+body.mobile #minimapa { width: 104px; height: 104px; top: 6px; right: max(8px, env(safe-area-inset-right)); }
+body.mobile #rastreador { top: 116px; right: max(6px, env(safe-area-inset-right)); width: 150px; padding: 5px 8px; font-size: 11px; max-height: 46px; overflow: hidden; }
+body.mobile #rastreador * { font-size: 11px !important; line-height: 1.3 !important; }
+body.mobile #trilho-esq, body.mobile #btn-passe-lateral { display: none !important; }
+body.mobile #menu-botoes { top: max(5px, env(safe-area-inset-top)); bottom: auto; right: auto; left: 50%; transform: translateX(-50%); gap: 3px; }
+body.mobile #menu-botoes button { width: 36px; height: 36px; font-size: 17px; border-radius: 9px; }
+body.mobile #menu-botoes button i, body.mobile .slot-sk .tecla, body.mobile kbd.tecla-pc { display: none; }
+body.mobile #ouro-hud { top: 46px; bottom: auto; right: 122px; font-size: 12.5px; }
+body.mobile #barra-chefe { top: 46px; width: 46vw; transform: translateX(-50%) scale(.85); transform-origin: top center; }
+body.mobile #btn-retorno { top: 64px; right: auto; bottom: auto; left: max(8px, env(safe-area-inset-left)); padding: 5px 10px; font-size: 12px; }
+body.mobile #btn-montar { top: 98px; right: auto; bottom: auto; left: max(8px, env(safe-area-inset-left)); padding: 5px 10px; font-size: 12px; }
+body.mobile #btn-retorno kbd, body.mobile #btn-montar kbd { display: none; }
+body.mobile #chat { left: 8px; bottom: auto; top: 134px; width: 260px; font-size: 12px; }
+
+/* ---------- fundo: orbes e XP no centro ---------- */
+body.mobile #hud-baixo { inset: 0; transform: none; display: block; pointer-events: none; }
+body.mobile #hud-baixo .orbe { position: absolute; width: 62px; height: 62px; bottom: max(14px, env(safe-area-inset-bottom)); }
+body.mobile #orbe-vida { left: calc(50% - 68px); }
+body.mobile #orbe-mana { left: calc(50% + 6px); }
+body.mobile .orbe span { font-size: 10px !important; }
+body.mobile #barra-acoes { background: none; border: none; box-shadow: none; padding: 0; backdrop-filter: none; pointer-events: none; }
+body.mobile #barra-xp { position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); width: 34vw; height: 6px; margin: 0; }
+body.mobile #xp-txt { display: none; }
+body.mobile #buffs { bottom: 84px; transform: translateX(-50%) scale(.8); }
+body.mobile #prompt { bottom: 88px; font-size: 12.5px; padding: 6px 14px; }
+body.mobile #prompt b { display: none; }
+body.mobile #feed { bottom: 120px; left: auto; right: 240px; transform: scale(.85); transform-origin: bottom right; }
+body.mobile #tutorial { bottom: 92px; padding: 9px 16px 8px; transform: translateX(-50%) scale(.85); }
+
+/* ---------- botões de combate (canto inferior direito, em arco) ---------- */
+body.mobile #skills { display: block; }
+body.mobile .slot-sk { position: fixed; width: 56px; height: 56px; border-radius: 50%; font-size: 25px; pointer-events: auto; z-index: 12;
+  border: 2px solid rgba(227, 189, 98, .55); box-shadow: 0 4px 14px rgba(0,0,0,.6), inset 0 0 10px rgba(0,0,0,.6); background: radial-gradient(circle at 40% 30%, rgba(60,46,86,.88), rgba(18,14,26,.88)); }
+body.mobile .slot-sk.apertado { transform: scale(.9); border-color: #ffcf6a; box-shadow: 0 0 18px rgba(255,190,80,.7); }
+body.mobile .slot-sk .cd { border-radius: 50%; }
+body.mobile .slot-sk.sep::before { display: none; }
+body.mobile #sk-atk { width: 92px; height: 92px; right: calc(38px + env(safe-area-inset-right)); bottom: max(32px, env(safe-area-inset-bottom)); font-size: 40px; border-width: 3px; border-color: rgba(255, 200, 100, .8); }
+body.mobile #sk-esquiva { right: calc(162px + env(safe-area-inset-right)); bottom: 50px; }
+body.mobile .slot-sk.m-s0 { right: calc(137px + env(safe-area-inset-right)); bottom: 118px; }
+body.mobile .slot-sk.m-s1 { right: calc(74px + env(safe-area-inset-right)); bottom: 154px; }
+body.mobile .slot-sk.m-s2 { right: calc(219px + env(safe-area-inset-right)); bottom: 116px; }
+body.mobile .slot-sk.m-s3 { right: calc(164px + env(safe-area-inset-right)); bottom: 189px; }
+body.mobile #sk-aurora { width: 46px; height: 46px; font-size: 21px; right: calc(12px + env(safe-area-inset-right)); bottom: 150px; }
+body.mobile #sk-auto { width: 40px; height: 40px; font-size: 18px; left: max(8px, env(safe-area-inset-left)); top: 178px; right: auto; bottom: auto; }
+body.mobile #sk-auto .auto-lbl { font-size: 8px; }
+body.mobile #sk-pvida, body.mobile #sk-pmana { width: 44px; height: 44px; font-size: 20px; bottom: max(20px, env(safe-area-inset-bottom)); }
+body.mobile #sk-pvida { left: calc(50% - 118px); }
+body.mobile #sk-pmana { left: calc(50% + 74px); }
+body.mobile .slot-sk .pips { bottom: 3px; }
+
+/* ---------- analógico e botões extras ---------- */
+#controles-toque { position: fixed; inset: 0; z-index: 11; pointer-events: none; }
+#mt-analogico { position: fixed; width: 0; height: 0; opacity: 0; transition: opacity .15s; }
+#mt-analogico.on { opacity: 1; }
+#mt-analogico .mt-base { position: absolute; width: 130px; height: 130px; left: -65px; top: -65px; border-radius: 50%; border: 2px solid rgba(227, 189, 98, .45);
+  background: radial-gradient(circle, rgba(255, 210, 130, .08), rgba(20, 14, 30, .35)); box-shadow: 0 0 20px rgba(0,0,0,.4); }
+#mt-analogico .mt-pino { position: absolute; left: 0; top: 0; width: 58px; height: 58px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 40% 35%, #ffe7a8, #c98a2a 70%, #6a4410); box-shadow: 0 0 16px rgba(255, 180, 70, .7), 0 3px 8px rgba(0,0,0,.6); }
+.mt-bt, .mt-mini { pointer-events: auto; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; }
+#mt-interagir { position: fixed; right: calc(240px + env(safe-area-inset-right)); bottom: 40px; width: 64px; height: 64px; font-size: 28px;
+  border: 3px solid #ffcf6a; background: radial-gradient(circle at 40% 30%, rgba(120, 90, 30, .9), rgba(40, 26, 10, .9)); box-shadow: 0 0 20px rgba(255, 190, 80, .6); animation: mtPulso 1.2s ease-in-out infinite; }
+#mt-interagir.oculto { display: none; }
+.mt-mini { position: fixed; left: max(8px, env(safe-area-inset-left)); top: 132px; width: 38px; height: 38px; font-size: 18px; border: 1px solid var(--borda2); background: var(--vidro2); }
+body.mobile #chat:not(.oculto) ~ * #mt-chat { display: none; }
+@keyframes mtPulso { 50% { transform: scale(1.07); } }
+
+/* ---------- janelas e telas em tela pequena ---------- */
+/* a janela ocupa a tela inteira e é desenhada numa "tela virtual" maior, reduzida pelo --mz (calculado no mobile.js),
+   assim o layout fica igual ao do PC, só que proporcional à tela do celular */
+body.mobile #janela { top: 0; left: 0; transform: none; animation: none; margin: calc(8px / var(--mz, 1));
+  width: calc(100vw / var(--mz, 1) - 16px / var(--mz, 1)) !important; height: calc(100vh / var(--mz, 1) - 16px / var(--mz, 1)); height: calc(100dvh / var(--mz, 1) - 16px / var(--mz, 1));
+  max-width: none; max-height: none; zoom: var(--mz, 1); }
+body.mobile #janela #janela-corpo, body.mobile #janela.ornada #janela-corpo { flex: 1; min-height: 0; max-height: none; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+body.mobile #janela .janela-topo { padding: 8px 16px; }
+body.mobile #janela.ornada .janela-topo { padding: 6px 18px; }
+body.mobile #janela.ornada .janela-topo h3 { font-size: 24px; }
+body.mobile #janela.ornada .janela-topo h3::before { width: 38px; height: 38px; }
+body.mobile #janela.ornada #janela-fechar { width: 38px; height: 38px; }
+body.mobile #janela-corpo * { touch-action: pan-y; }
+/* avisos menores e no alto, sem cobrir a tela */
+body.mobile .conq-toast { zoom: .62; top: 70px; }
+body.mobile #notificacoes { zoom: .72; top: 64px; }
+body.mobile #aviso-curto { zoom: .6; }
+body.mobile #banner-zona, body.mobile .banner-zona { zoom: .7; }
+@media (max-height: 520px) {
+  body.mobile #tela-criacao { zoom: .62; inset: auto; left: 0; top: 0; width: calc(100vw / .62); height: calc(100vh / .62); }
+  body.mobile #tela-criacao .cri-layout { width: 100%; height: 100%; min-height: 0; grid-template-columns: minmax(330px, .85fr) minmax(500px, 1.15fr); }
+  body.mobile #tela-titulo.arte .painel-titulo { overflow-y: auto; }
+  body.mobile #tela-titulo.arte .painel-titulo > * { zoom: .8; }
+  body.mobile #tour .tour-card { zoom: .82; }
+  body.mobile #tour .tour-seta { width: 84px; height: 84px; }
+  body.mobile #carregamento .car-eclipse { width: 150px; height: 150px; margin-bottom: 14px; }
+  body.mobile #carregamento .car-logo { font-size: 30px; }
+  body.mobile #carregamento .car-dica { bottom: 3vh; font-size: 12px; }
+}

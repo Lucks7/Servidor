@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0714">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eclipse">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/app/icone-180.png">
+<title>ECLIPSE — Portadores da Aurora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=Marcellus&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌘</text></svg>">
+</head>
+<body>
+<canvas id="jogo"></canvas>
+
+<!-- ============ TELA DE TÍTULO ============ -->
+<div id="tela-titulo" class="tela arte">
+  <canvas id="titulo-fundo"></canvas>
+  <div class="abertura-palco">
+  <img class="ab-fundo" src="img/abertura.jpg?v=3" alt="" draggable="false">
+  <img class="ab-crista" src="img/abertura_crista.png?v=3" alt="" draggable="false">
+  <div class="titulo-conteudo">
+    <svg class="ab-moldura" id="ab-moldura"></svg>
+    <h1 class="logo">ECLIPSE<span>Portadores da Aurora</span></h1>
+    <p class="subtitulo">O sol foi partido. A luz depende de você.</p>
+    <div id="painel-login" class="painel-titulo">
+      <div id="status-servidor" class="status">Verificando servidor…</div>
+      <form id="form-login" autocomplete="on">
+        <input id="login-conta" placeholder="👤  Nome da conta" maxlength="20" autocomplete="username">
+        <input id="login-senha" type="password" placeholder="🔒  Senha" maxlength="64" autocomplete="current-password">
+        <button type="submit" class="btn btn-ouro">⚔️ Entrar / Criar conta</button>
+        <small>Se a conta não existir, ela é criada automaticamente.</small>
+      </form>
+      <button id="btn-offline" class="btn btn-sec">🎮 Jogar offline (salvar só neste navegador)</button>
+    </div>
+    <div id="painel-slots" class="painel-titulo oculto">
+      <div class="conta-info"><span id="conta-nome"></span> <button id="btn-sair-conta" class="btn-link">trocar conta</button></div>
+      <div id="canais"></div>
+      <div id="lista-slots"></div>
+      <div class="linha-botoes">
+        <button id="btn-ranking" class="btn btn-sec">🏆 Ranking</button>
+        <button id="btn-opcoes-titulo" class="btn btn-sec">⚙️ Opções</button>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="rodape-titulo">Clique na tela para ativar o som · v1.0</div>
+</div>
+
+<!-- ============ CRIAÇÃO DE PERSONAGEM ============ -->
+<div id="tela-criacao" class="tela oculto">
+  <div class="cri-layout">
+    <div class="cri-palco">
+      <canvas id="previa"></canvas>
+      <div class="cri-palco-topo"><span id="cri-titulo-classe"></span></div>
+      <div class="cri-anim">
+        <button data-anim="parado" class="sel">Parado</button><button data-anim="correr">Correndo</button><button data-anim="atacar">Atacando</button>
+        <label class="cri-check"><input type="checkbox" id="cri-armadura"> Prévia com armadura</label>
+      </div>
+      <div class="cri-nome-box"><input id="cri-nome" placeholder="Nome do Portador" maxlength="16"><button id="cri-nome-dado" title="Nome aleatório">🎲</button></div>
+    </div>
+    <div class="cri-painel">
+      <h2>Crie seu Portador</h2>
+      <div class="cri-abas" id="cri-abas">
+        <button data-aba="origem" class="sel">1 · Origem</button><button data-aba="corpo">2 · Corpo</button><button data-aba="rosto">3 · Rosto</button><button data-aba="cabelo">4 · Cabelo</button><button data-aba="estilo">5 · Estilo</button>
+      </div>
+      <div id="cri-conteudo"></div>
+      <div class="cri-rodape">
+        <button id="cri-voltar" class="btn btn-sec">← Voltar</button>
+        <button id="cri-aleatorio" class="btn btn-sec">🎲 Tudo aleatório</button>
+        <button id="cri-proximo" class="btn btn-sec">Próximo →</button>
+        <button id="cri-comecar" class="btn btn-ouro">Começar Jornada ✦</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="oculto">
+  <div id="hud-retrato">
+    <div id="hud-icone"></div>
+    <div>
+      <div id="hud-nome"></div>
+      <div id="hud-nivel"></div>
+    </div>
+  </div>
+  <div id="hud-zona"><div id="zona-nome"></div><div id="zona-info"></div></div>
+  <canvas id="minimapa" width="190" height="190"></canvas>
+  <div id="rastreador"></div>
+  <div id="barra-chefe" class="oculto"><div id="chefe-nome"></div><div id="chefe-vidas"></div><div class="barra"><div id="chefe-vida-atraso"></div><div id="chefe-vida"></div><span id="chefe-txt"></span></div><div class="barra-postura"><div id="chefe-postura"></div></div><div class="legenda-postura">Postura — quebre-a com golpes finais de combo e habilidades</div><div id="chefe-mecanica"></div><div id="chefe2" class="oculto"><span id="chefe2-nome"></span><span id="chefe2-vidas"></span><div class="barra2"><div id="chefe2-vida"></div></div></div></div>
+  <div id="sequencia" class="oculto"><b>0</b><span>abates em sequência</span><i></i></div>
+  <div id="feed"></div>
+  <div id="tutorial" class="oculto"><div class="tut-passo"></div><div class="tut-texto"></div><button id="tut-pular">pular tutorial</button></div>
+  <div id="buffs"></div>
+  <div id="hud-baixo">
+    <div class="orbe" id="orbe-vida"><div class="orbe-fluido"></div><div class="orbe-escudo"></div><span></span></div>
+    <div id="barra-acoes">
+      <div id="skills"></div>
+      <div id="barra-xp"><div id="xp-fill"></div><span id="xp-txt"></span></div>
+    </div>
+    <div class="orbe" id="orbe-mana"><div class="orbe-fluido"></div><span></span></div>
+  </div>
+  <div id="menu-botoes">
+    <button data-janela="inventario" title="Inventário (I)">🎒<i>I</i></button>
+    <button data-janela="personagem" title="Personagem (C)">👤<i>C</i></button>
+    <button data-janela="habilidades" title="Habilidades (K)">✨<i>K</i></button>
+    <button data-janela="jornada" title="Jornada e Missões (J)">📜<i>J</i></button>
+    <button data-janela="mapa" title="Mapa (M)">🗺️<i>M</i></button>
+    <button data-janela="jogadores" title="Jogadores e Grupo (G)">👥<i>G</i></button>
+    <button id="btn-passe" data-janela="passe" title="Passe de Batalha (P)">🦅<i>P</i></button>
+    <button id="btn-loja-craw" data-janela="lojaCraw" title="Loja de Craw">✦<i>$</i></button>
+    <button id="btn-admin" class="oculto" data-janela="admin" title="Painel do Administrador (F2)">👑<i>F2</i></button>
+    <button data-janela="menu" title="Menu (Esc)">⚙️<i>Esc</i></button>
+  </div>
+  <div id="prompt" class="oculto"></div>
+  <div id="chat" class="oculto"><div id="chat-log"></div><input id="chat-input" maxlength="160" placeholder="Enter para falar · /g fala com o grupo" autocomplete="off"></div>
+  <div id="painel-grupo" class="oculto"></div>
+  <div id="convite" class="oculto"></div>
+  <div id="ouro-hud"></div>
+  <button id="btn-passe-lateral" title="Passe de Batalha (P)"><span class="bpl-brilho"></span><span class="bpl-ico">🦅</span><span class="bpl-txt"><b>PASSE DE BATALHA</b><small id="bpl-sub">Temporada 1</small></span><i id="bpl-n" class="oculto"></i></button>
+  <button id="btn-retorno" title="Voltar para a cidade de Lúmen (H)">🏠 Voltar à cidade <kbd>H</kbd></button>
+  <button id="btn-montar" class="oculto" title="Montar / desmontar (Z) — fora de combate">🦌 Montar <kbd>Z</kbd></button>
+</div>
+
+<div id="notificacoes"></div>
+<div id="aviso-curto"></div>
+<div id="banner" class="oculto"></div>
+<div id="vinheta"></div>
+<div id="cine-topo"></div><div id="cine-base"></div>
+<div id="flash-branco"></div>
+<div id="fade"></div>
+<div id="console-admin" class="oculto"><div id="console-log"></div><input id="console-input" placeholder="Comando de admin (ex.: ;ajuda) — Enter para enviar, Esc para fechar" autocomplete="off"></div>
+
+<!-- ============ JANELAS ============ -->
+<div id="janela-fundo" class="oculto"></div>
+<div id="janela" class="oculto">
+  <div class="janela-topo"><h3 id="janela-titulo"></h3><button id="janela-fechar" title="Fechar (Esc)">✕</button></div>
+  <div id="janela-corpo"></div>
+</div>
+<div id="tooltip" class="oculto"></div>
+<div id="menu-contexto" class="oculto"></div>
+
+<div id="tela-morte" class="tela oculto">
+  <h1>Você Caiu</h1>
+  <p>As trevas reclamam mais uma alma… mas não hoje.</p>
+  <button id="btn-renascer" class="btn btn-ouro">Renascer na Vila</button>
+  <small>Você perderá 10% do ouro que carrega e 8% do XP do nível atual.</small>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/items.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/passe.js"></script>
+<script src="js/avatares.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/progresso.js"></script>
+<script src="js/mp.js"></script>
+<script src="js/mobile.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

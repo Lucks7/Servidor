@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><body style="margin:0;background:#1c1428"><canvas id="cv"></canvas>
+<script src="chibi.js"></script>
+<script>
+function render(lista, cols, esc, pix){
+  const W=cols*150*esc/2, H=Math.ceil(lista.length/cols)*150*esc/2; const cv=document.getElementById('cv'); cv.width=W; cv.height=H; const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#2a1e40'); g.addColorStop(1,'#16101f'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  lista.forEach((o,i)=>{ const x=(i%cols)*150*esc/2+75*esc/2, y=Math.floor(i/cols)*150*esc/2+128*esc/2;
+    if(pix){ const s=document.createElement('canvas'); s.width=150/2*pix; s.height=150/2*pix; const q=s.getContext('2d'); q.translate(s.width/2, s.height*0.86); q.scale(pix*0.5,pix*0.5); desenharChibi(q,o);
+      c.imageSmoothingEnabled=false; c.drawImage(s,x-75*esc/2,y-128*esc/2,150*esc/2,150*esc/2); }
+    else { c.save(); c.translate(x,y); c.scale(esc*0.5*1.0,esc*0.5*1.0); desenharChibi(c,o); c.restore(); }
+    if(o.rot){ c.fillStyle='#e8c060'; c.font='bold 13px sans-serif'; c.fillText(o.rot, x-70*esc/2+4, y-120*esc/2+14); } });
+}
+window.render=render;
+</script></body></html>

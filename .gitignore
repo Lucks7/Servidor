@@ -1,0 +1,6 @@
+
+*.rar
+node_modules/
+.env
+.env.*
+/Eclipse/Eclipse/dados/

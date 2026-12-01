@@ -1,0 +1,10 @@
+{
+  "name": "eclipse-portadores-da-aurora",
+  "version": "1.0.0",
+  "description": "Eclipse: Portadores da Aurora — RPG de ação para navegador",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=16" },
+  "license": "UNLICENSED",
+  "private": true
+}

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Eclipse — Editor de Montagem</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#16101f;color:#e8e0f4;font:14px/1.35 system-ui,Segoe UI,sans-serif;display:flex;height:100vh;overflow:hidden}
+#painel{width:330px;min-width:330px;background:#211832;border-right:1px solid #3a2d52;padding:12px;overflow-y:auto}
+h1{font-size:17px;margin:0 0 10px;color:#ffd87a} h2{font-size:13px;margin:14px 0 6px;color:#b9a6dc;text-transform:uppercase;letter-spacing:.5px}
+select,button,input[type=number]{background:#2e2244;color:#f0e8ff;border:1px solid #4a3a6a;border-radius:6px;padding:6px 8px;font:inherit}
+select{width:100%} button{cursor:pointer} button:hover{background:#3d2e5a} button.sel{background:#7a4ed0;border-color:#a07af0;color:#fff}
+#pecas{display:grid;grid-template-columns:1fr 1fr;gap:4px} #pecas button{text-align:left;font-size:12.5px;padding:5px 7px}
+#pecas button.mexida::after{content:' •';color:#ffd87a}
+.linha{display:flex;align-items:center;gap:6px;margin:5px 0} .linha label{width:78px;color:#cbbbe8} .linha input[type=range]{flex:1} .linha input[type=number]{width:70px}
+.btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px} .dica{font-size:12px;color:#9d8cbd;margin-top:8px}
+#ok{margin-top:8px;font-size:13px;min-height:18px} #anims{display:flex;flex-wrap:wrap;gap:4px}
+#palco{flex:1;position:relative} canvas{display:block;width:100%;height:100%;cursor:crosshair}
+#topo{position:absolute;left:12px;top:10px;color:#cbbbe8;font-size:13px;background:#0008;padding:6px 10px;border-radius:6px;pointer-events:none}
+</style></head>
+<body>
+<div id="painel">
+  <h1>⚙️ Editor de Montagem</h1>
+  <select id="selPers"></select>
+  <h2>Animação</h2>
+  <div id="anims"></div>
+  <div class="btns"><button id="btPlay">⏸ Pausar</button><button id="btLento">🐢 Lento</button></div>
+  <h2>Peça selecionada</h2>
+  <div id="pecas"></div>
+  <div class="linha"><label>Posição X</label><input type="range" id="rx" min="-300" max="300" step="1"><input type="number" id="nx" step="1"></div>
+  <div class="linha"><label>Posição Y</label><input type="range" id="ry" min="-300" max="300" step="1"><input type="number" id="ny" step="1"></div>
+  <div class="linha"><label>Giro (°)</label><input type="range" id="rr" min="-180" max="180" step="1"><input type="number" id="nr" step="1"></div>
+  <div class="linha"><label>Tamanho %</label><input type="range" id="rs" min="40" max="200" step="1"><input type="number" id="ns" step="1"></div>
+  <div class="linha"><label style="width:auto"><input type="checkbox" id="soEsta" checked> Mover só esta peça</label></div>
+  <div class="linha"><label style="width:auto"><input type="checkbox" id="soModo" checked> Ajuste só deste modo</label></div>
+  <div id="modoInfo" class="dica" style="margin-top:0"></div>
+  <div class="dica" style="margin-top:0">Desmarque para o braço levar junto antebraço e arma, a coxa levar a canela e a cabeça levar o cabelo.</div>
+  <div class="btns"><button id="btOculta">🚫 Remover peça do boneco</button></div>
+  <div class="btns"><button id="btZeraPeca">↺ Zerar peça</button><button id="btZeraTudo">↺ Zerar personagem</button></div>
+  <h2>Peças extras</h2>
+  <div class="btns"><button id="btAddPeca" style="background:#5a3d9a;border-color:#8a6ad0">➕ Adicionar peça</button></div>
+  <div id="extraBox" style="display:none;margin-top:6px">
+    <div class="linha"><label>Nome</label><input id="exNome" style="flex:1;background:#2e2244;color:#f0e8ff;border:1px solid #4a3a6a;border-radius:6px;padding:5px"></div>
+    <div class="linha"><label>Presa em</label><select id="exOsso"></select></div>
+    <div class="linha"><label>Camada</label><select id="exCamada"><option value="fundo">Atrás de tudo (costas)</option><option value="atras">Atrás da peça onde está presa</option><option value="frente">Na frente da peça onde está presa</option></select></div>
+    <div class="btns"><button id="btTrocaExtra">🖼 Trocar desenho</button><button id="btDelExtra" style="background:#7a2f3a;border-color:#c0505e">✖ Remover peça</button></div>
+  </div>
+  <input type="file" id="arqExtra" accept="image/png,image/webp,image/jpeg" style="display:none">
+  <h2>Imagem da peça</h2>
+  <div id="imgBox">
+    <div style="display:flex;gap:8px;align-items:center"><div id="mini" style="width:84px;height:84px;background:#120c1a url() center/contain no-repeat;border:1px solid #4a3a6a;border-radius:6px"></div>
+      <div style="flex:1"><select id="selImg"></select><div id="imgInfo" class="dica" style="margin-top:4px"></div></div></div>
+    <div class="btns"><button id="btTrocaImg">🖼 Trocar imagem</button><button id="btVoltaImg">↩ Voltar original</button></div>
+  </div>
+  <input type="file" id="arqImg" accept="image/png,image/webp,image/jpeg" style="display:none">
+  <h2>Referência (arte montada)</h2>
+  <div class="linha"><label>Mostrar</label><input type="checkbox" id="refOn" checked></div>
+  <div class="linha"><label>Opacidade</label><input type="range" id="refA" min="0" max="100" value="45"></div>
+  <div class="linha"><label>Lado a lado</label><input type="checkbox" id="refLado"></div>
+  <div class="linha"><label>Boneco</label><input type="range" id="bonA" min="20" max="100" value="100"><span style="font-size:12px">opacidade</span></div>
+  <h2>Salvar</h2>
+  <div class="btns"><button id="btSalvar" style="background:#2f7a3d;border-color:#4fbf62">💾 Salvar no jogo</button><button id="btBaixar">⬇ Baixar arquivo</button><button id="btAbrir">📂 Abrir arquivo</button></div>
+  <input type="file" id="arq" accept=".json" style="display:none">
+  <div id="ok"></div>
+  <div class="dica">
+    <b>Como usar:</b> clique numa peça (no boneco ou na lista) e arraste com o mouse.<br>
+    Setas = mover 1px (Shift = 10) · Q/E = girar · +/− = tamanho · Ctrl+Z = desfazer.<br>
+    Mover o <b>braço</b> ou a <b>coxa</b> leva junto o resto do membro e a arma. O <b>antebraço</b>, a <b>canela</b> e a <b>arma</b> se ajustam a partir da junta.<br>
+    Para colocar uma peça nova (escudo, chapéu, asa…), use <b>➕ Adicionar peça</b>, escolha onde ela fica presa e arraste. Para trocar o desenho de uma peça, selecione a peça e use <b>🖼 Trocar imagem</b> (PNG com fundo transparente).<br>Ajuste na pose <b>Montagem</b> e depois confira em Correndo, Atacando, Montado e Minerando.
+  </div>
+</div>
+<div id="palco"><canvas id="cv"></canvas><div id="topo"></div></div>
+
+<script>function desenharArma(){}; function bonRastro(){}; const RARIDADES=[{cor:'#ccc'},{cor:'#ccc'},{cor:'#5ad05a'},{cor:'#4a90ff'},{cor:'#b45aff'},{cor:'#ff9a2a'},{cor:'#ff5aa0'}];</script>
+<script src="js/boneco.js"></script><script src="js/boneco_v3.js"></script>
+<script>
+const NOMES = { h: 'Humano', e: 'Sylvari', c: 'Eclipsado' }, CLS = { cav: 'Guardião', lam: 'Lâmina', tec: 'Tecelão', pat: 'Patrulheiro' };
+const PERS = []; for (const r of ['h', 'e', 'c']) for (const k of ['cav', 'lam', 'tec', 'pat']) for (const g of ['m', 'f']) PERS.push(`${r}_${k}${g}`);
+const ROT = { tronco: 'Tronco', saia: 'Saia / cintura', cabeca: 'Cabeça', cabeloTras: 'Cabelo de trás', capa: 'Capa', costas: 'Aljava', ombreira: 'Ombreira', bracoF: 'Braço frente', anteF: 'Antebraço frente', arma: 'Arma', bracoT: 'Braço trás', anteT: 'Antebraço trás', arma2: '2ª adaga', coxaF: 'Coxa frente', canelaF: 'Canela frente', coxaT: 'Coxa trás', canelaT: 'Canela trás', ref: 'Referência' };
+const ANIMS = [['montagem', 'Montagem'], ['parado', 'Parado'], ['correr', 'Correndo'], ['atacar', 'Atacando'], ['montado', 'Montado'], ['minerar', 'Minerando']];
+let quadros = {}, AJ = {}, pers = 'h_cavm', peca = 'tronco', anim = 'montagem', tocando = true, lento = false, tempo = 0, desfazer = [], marcas = {}, arrasto = null;
+const $ = id => document.getElementById(id), cv = $('cv'), c = cv.getContext('2d');
+const nomeP = p => `${CLS[p.slice(2, 5)]} ${NOMES[p[0]]} (${p.endsWith('m') ? 'M' : 'F'})`;
+$('selPers').innerHTML = PERS.map(p => `<option value="${p}">${nomeP(p)}</option>`).join('');
+$('anims').innerHTML = ANIMS.map(([k, n]) => `<button data-a="${k}">${n}</button>`).join('');
+const D = () => BONECO_DEF[pers], armaDe = () => Object.keys(D().armas)[0];
+function pecasDe() { const d = D(), l = ['tronco', 'cabeca', 'bracoF', 'anteF', 'arma', 'bracoT', 'anteT', 'coxaF', 'canelaF', 'coxaT', 'canelaT'];
+  if (d.saia) l.splice(1, 0, 'saia'); for (const e of (aj().extras || [])) l.push('extra:' + e.id); if (d.cabeloTras) l.push('cabeloTras'); if (d.capa) l.push('capa'); if (d.costas) l.push('costas'); if (d.ombreiraF) l.push('ombreira'); if (armaDe() === 'adaga') l.push('arma2'); l.push('ref'); return l; }
+function aj() { return AJ[pers] || (AJ[pers] = {}); }
+const MODOS_PROPRIOS = { correr: 1, atacar: 1, montado: 1, minerar: 1 }; // nesses modos o ajuste vale só para o modo
+function alvo() { if (!MODOS_PROPRIOS[anim] || !$('soModo').checked) return aj(); const m = aj().modos || (aj().modos = {}); return m[anim] || (m[anim] = {}); }
+const OSSOS = [['tronco', 'Tronco'], ['cabeca', 'Cabeça'], ['bracoF', 'Braço frente'], ['anteF', 'Antebraço/mão frente'], ['arma', 'Arma'], ['bracoT', 'Braço trás'], ['anteT', 'Antebraço/mão trás'], ['coxaF', 'Coxa frente'], ['canelaF', 'Canela/bota frente'], ['coxaT', 'Coxa trás'], ['canelaT', 'Canela/bota trás']];
+function extrasL() { return aj().extras || (aj().extras = []); }
+function extraSel() { return peca.startsWith('extra:') ? extrasL().find(e => 'extra:' + e.id === peca) : null; }
+function val(k) { const v = alvo()[k] || {}; return { x: v.x || 0, y: v.y || 0, r: v.r || 0, s: v.s || 1 }; }
+function guarda() { desfazer.push(JSON.stringify(AJ)); if (desfazer.length > 80) desfazer.shift(); }
+const FILHOS = { bracoF: ['ombreira', 'anteF'], anteF: ['arma'], bracoT: ['anteT'], anteT: ['arma2'], coxaF: ['canelaF'], coxaT: ['canelaT'], cabeca: ['cabeloTras'] };
+const GIRA_JUNTO = { anteF: 1, anteT: 1, canelaF: 1, canelaT: 1, cabeloTras: 1 }; // filhos cujo giro soma o do pai
+function descendentes(k) { const l = []; for (const f of FILHOS[k] || []) { l.push(f); l.push(...descendentes(f)); } return l; }
+function limpa(k) { const o = alvo()[k]; if (o && !o.x && !o.y && !o.r && !o.oculta && (o.s == null || o.s === 1)) delete alvo()[k]; }
+// muda um valor; com "Mover só esta peça", as peças presas nela ficam onde estavam
+function muda(k, campo, v) {
+  const desc = $('soEsta').checked ? descendentes(k) : [];
+  let antes = null; if (desc.length) { desenhar(); antes = Object.assign({}, marcas); }
+  const o = alvo()[k] || (alvo()[k] = {}), velho = campo === 's' ? (o.s || 1) : (o[campo] || 0); o[campo] = v;
+  if (desc.length) {
+    if (campo === 'r') for (const f of FILHOS[k] || []) if (GIRA_JUNTO[f]) { const of = alvo()[f] || (alvo()[f] = {}); of.r = (of.r || 0) - (v - velho); }
+    const e = ESC();
+    for (const f of desc) { desenhar(); const a = antes[f], b = marcas[f]; if (!a || !b) continue; const of = alvo()[f] || (alvo()[f] = {}), div = f === 'cabeloTras' ? e * val('cabeca').s : e;
+      of.x = (of.x || 0) + (a.x - b.x) / div; of.y = (of.y || 0) + (a.y - b.y) / div; limpa(f); }
+  }
+  limpa(k); montarPecas(); mostrar(); }
+function _mudaVelho(k, campo, v) { const o = alvo()[k] || (alvo()[k] = {}); o[campo] = v; if (!o.x && !o.y && !o.r && !o.oculta && (o.s == null || o.s === 1)) delete alvo()[k]; montarPecas(); mostrar(); }
+function nomeK(k) { if (k.startsWith('extra:')) { const e = extrasL().find(x => 'extra:' + x.id === k); return '➕ ' + (e ? e.nome : 'Extra'); } return ROT[k]; }
+function montarPecas() { setTimeout(atualizaImg); if (!pecasDe().includes(peca)) peca = 'tronco';
+  $('pecas').innerHTML = pecasDe().map(k => `<button data-p="${k}" class="${k === peca ? 'sel' : ''} ${alvo()[k] ? 'mexida' : ''}" ${oculta(k) ? 'style="opacity:.5;text-decoration:line-through"' : ''}>${nomeK(k)}</button>`).join('');
+  const e = extraSel(); $('extraBox').style.display = e ? '' : 'none';
+  if (e) { $('exNome').value = e.nome; $('exOsso').value = e.osso; $('exCamada').value = e.camada || 'frente'; } }
+function oculta(k) { return !!(alvo()[k] && alvo()[k].oculta); }
+function mostrar() { $('modoInfo').innerHTML = MODOS_PROPRIOS[anim] && $('soModo').checked ? `<span style="color:#ffd87a">Editando só o modo <b>${ANIMS.find(a => a[0] === anim)[1]}</b> — os outros não mudam.</span>` : 'Editando a <b>montagem geral</b> — vale para todos os modos.'; const ex = peca.startsWith('extra:'); $('btOculta').style.display = (ex || peca === 'ref') ? 'none' : '';
+  $('btOculta').textContent = oculta(peca) ? '👁 Mostrar a peça de novo' : '🚫 Remover peça do boneco'; const v = val(peca); $('rx').value = $('nx').value = Math.round(v.x); $('ry').value = $('ny').value = Math.round(v.y); $('rr').value = $('nr').value = Math.round(v.r * 180 / Math.PI); $('rs').value = $('ns').value = Math.round(v.s * 100);
+  document.querySelectorAll('#anims button').forEach(b => b.classList.toggle('sel', b.dataset.a === anim)); $('btPlay').textContent = tocando ? '⏸ Pausar' : '▶ Tocar'; $('btLento').classList.toggle('sel', lento); }
+$('selPers').onchange = e => { pers = e.target.value; if (!pecasDe().includes(peca)) peca = 'tronco'; montarPecas(); mostrar(); };
+$('pecas').onclick = e => { const b = e.target.closest('button'); if (b) { peca = b.dataset.p; montarPecas(); mostrar(); } };
+$('anims').onclick = e => { const b = e.target.closest('button'); if (b) { anim = b.dataset.a; tempo = 0; montarPecas(); mostrar(); } };
+$('btPlay').onclick = () => { tocando = !tocando; mostrar(); }; $('btLento').onclick = () => { lento = !lento; mostrar(); };
+for (const [r, n, campo, f] of [['rx', 'nx', 'x', v => v], ['ry', 'ny', 'y', v => v], ['rr', 'nr', 'r', v => v * Math.PI / 180], ['rs', 'ns', 's', v => v / 100]])
+  for (const id of [r, n]) { $(id).onpointerdown = guarda; $(id).onfocus = guarda; $(id).oninput = e => muda(peca, campo, f(+e.target.value)); }
+$('soModo').onchange = () => { montarPecas(); mostrar(); };
+$('btOculta').onclick = () => { guarda(); const o = alvo()[peca] || (alvo()[peca] = {}); if (o.oculta) delete o.oculta; else o.oculta = true; limpa(peca); montarPecas(); mostrar(); msg(oculta(peca) ? 'Peça removida do boneco (dá para mostrar de novo). Clique em 💾 Salvar no jogo.' : 'Peça de volta.', '#cbbbe8'); };
+$('btZeraPeca').onclick = () => { guarda(); delete alvo()[peca]; montarPecas(); mostrar(); };
+$('btZeraTudo').onclick = () => { if (confirm('Zerar todos os ajustes de ' + nomeP(pers) + '?')) { guarda(); AJ[pers] = {}; montarPecas(); mostrar(); } };
+function msg(t, cor) { $('ok').innerHTML = `<span style="color:${cor || '#9fe39f'}">${t}</span>`; }
+function limpo() { const o = {}; for (const [p, v] of Object.entries(AJ)) { const w = Object.assign({}, v); if (w.extras && !w.extras.length) delete w.extras; if (Object.keys(w).length) o[p] = w; } return o; }
+$('btSalvar').onclick = async () => { try { const r = await fetch('/api/boneco-ajustes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(limpo()) }); const d = await r.json(); if (r.ok) msg('✔ Salvo! Atualize o jogo (Ctrl+F5) para ver.'); else msg('✖ ' + (d.erro || 'Erro ao salvar'), '#ff9a9a'); } catch (e) { msg('✖ Servidor não respondeu. O jogo está rodando?', '#ff9a9a'); } };
+$('btBaixar').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(limpo(), null, 1)], { type: 'application/json' })); a.download = 'boneco_ajustes.json'; a.click(); };
+$('btAbrir').onclick = () => $('arq').click();
+$('arq').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { guarda(); AJ = JSON.parse(await f.text()); montarPecas(); mostrar(); msg('Arquivo aberto. Clique em Salvar no jogo para usar.'); } catch (er) { msg('✖ Arquivo inválido', '#ff9a9a'); } };
+// ---------- trocar imagem da peça ----------
+function imagensDe(k) { const d = D(), w = armaDe();
+  const m = { tronco: ['tronco'], saia: ['saia'], cabeca: ['cabeca', 'cabeca_piscando', 'cabeca_grito'], cabeloTras: ['cabeloTras'], capa: ['capa'], costas: [d.costas && d.costas.img],
+    ombreira: [d.ombreiraF && d.ombreiraF.img], bracoF: ['braco'], bracoT: ['braco'], anteF: ['antebraco'], anteT: ['antebraco'], coxaF: ['coxa'], coxaT: ['coxa'], canelaF: ['canela'], canelaT: ['canela'],
+    arma: [d.armas[w].img], arma2: [d.armas[w].img] };
+  return (m[k] || []).filter(Boolean); }
+const ROT_IMG = { cabeca: 'Cabeça normal', cabeca_piscando: 'Cabeça piscando', cabeca_grito: 'Cabeça gritando' };
+function origem(n) { return `img/boneco/${pers}/${n}.png`; }
+function atualizaImg() { const l = imagensDe(peca); $('imgBox').style.display = l.length ? '' : 'none'; if (!l.length) return;
+  const atual = $('selImg').value; $('selImg').innerHTML = l.map(n => `<option value="${n}">${ROT_IMG[n] || n}</option>`).join(''); if (l.includes(atual)) $('selImg').value = atual;
+  const n = $('selImg').value, troc = BONECO_TROCA[origem(n)];
+  $('mini').style.backgroundImage = `url("${troc || origem(n)}")`;
+  $('imgInfo').innerHTML = troc ? '<span style="color:#ffd87a">Imagem trocada por você</span>' : 'Imagem original';
+  const extra = (peca === 'bracoF' || peca === 'bracoT') ? ' (vale para os dois braços)' : (peca === 'anteF' || peca === 'anteT') ? ' (vale para os dois antebraços)' : /coxa|canela/.test(peca) ? ' (vale para as duas pernas)' : '';
+  if (extra) $('imgInfo').innerHTML += extra; }
+$('selImg').onchange = atualizaImg;
+$('btTrocaImg').onclick = () => $('arqImg').click();
+function carregaImg(src) { return new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = src; }); }
+$('arqImg').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const n = $('selImg').value;
+  try {
+    const nova = await carregaImg(URL.createObjectURL(f)), orig = await carregaImg(origem(n) + '?o=1');
+    // a imagem nova é encaixada no mesmo quadro da original (mantendo a proporção), assim os pontos de articulação continuam valendo
+    const W = orig.naturalWidth, H = orig.naturalHeight, k = Math.min(W / nova.naturalWidth, H / nova.naturalHeight);
+    const cv2 = document.createElement('canvas'); cv2.width = W; cv2.height = H; const x = cv2.getContext('2d'); x.imageSmoothingQuality = 'high';
+    const w = nova.naturalWidth * k, h = nova.naturalHeight * k; x.drawImage(nova, (W - w) / 2, (H - h) / 2, w, h);
+    msg('Enviando imagem…', '#cbbbe8');
+    const r = await fetch('/api/boneco-imagem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ def: pers, nome: n, png: cv2.toDataURL('image/png') }) }), d = await r.json();
+    if (!r.ok) return msg('✖ ' + (d.erro || 'Erro ao enviar'), '#ff9a9a');
+    BONECO_TROCA[origem(n)] = d.url; atualizaImg(); msg('✔ Imagem trocada! Ajuste posição, giro e tamanho se precisar. Já vale no jogo (Ctrl+F5).');
+  } catch (er) { msg('✖ Não consegui abrir essa imagem. Use PNG com fundo transparente.', '#ff9a9a'); } };
+$('btVoltaImg').onclick = async () => { const n = $('selImg').value; if (!BONECO_TROCA[origem(n)]) return msg('Essa peça já está com a imagem original.', '#cbbbe8');
+  if (!confirm('Voltar a imagem original desta peça?')) return;
+  try { const r = await fetch('/api/boneco-imagem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ def: pers, nome: n, voltar: true }) });
+    if (!r.ok) return msg('✖ Não deu para voltar a imagem', '#ff9a9a'); delete BONECO_TROCA[origem(n)]; atualizaImg(); msg('✔ Imagem original de volta.'); } catch (er) { msg('✖ Servidor não respondeu', '#ff9a9a'); } };
+// ---------- peças extras ----------
+$('exOsso').innerHTML = OSSOS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+let trocandoExtra = null;
+$('btAddPeca').onclick = () => { trocandoExtra = null; $('arqExtra').click(); };
+$('btTrocaExtra').onclick = () => { trocandoExtra = extraSel(); if (trocandoExtra) $('arqExtra').click(); };
+$('arqExtra').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try { const im = await carregaImg(URL.createObjectURL(f)); const cv2 = document.createElement('canvas'); cv2.width = im.naturalWidth; cv2.height = im.naturalHeight; cv2.getContext('2d').drawImage(im, 0, 0);
+    const id = trocandoExtra ? trocandoExtra.id : Date.now().toString(36); msg('Enviando peça…', '#cbbbe8');
+    const r = await fetch('/api/boneco-imagem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ def: pers, nome: 'extra_' + id, png: cv2.toDataURL('image/png') }) }), d = await r.json();
+    if (!r.ok) return msg('✖ ' + (d.erro || 'Erro ao enviar'), '#ff9a9a');
+    guarda();
+    if (trocandoExtra) trocandoExtra.url = d.url;
+    else { const nome = f.name.replace(/\.[^.]+$/, '').slice(0, 24) || 'Peça'; extrasL().push({ id, nome, url: d.url, osso: OSSOS.some(o => o[0] === peca) ? peca : 'tronco', camada: 'frente' }); peca = 'extra:' + id; }
+    montarPecas(); mostrar(); msg('✔ Peça adicionada! Escolha onde ela fica presa, arraste até o lugar e clique em 💾 Salvar no jogo.');
+  } catch (er) { msg('✖ Não consegui abrir essa imagem. Use PNG com fundo transparente.', '#ff9a9a'); } };
+$('exNome').oninput = e => { const x = extraSel(); if (x) { x.nome = e.target.value.slice(0, 24) || 'Peça'; const b = document.querySelector(`#pecas button[data-p="${peca}"]`); if (b) b.textContent = nomeK(peca); } };
+$('exOsso').onchange = e => { const x = extraSel(); if (x) { guarda(); x.osso = e.target.value; delete alvo()[peca]; montarPecas(); mostrar(); msg('Peça presa no novo lugar — arraste para ajustar.', '#cbbbe8'); } };
+$('exCamada').onchange = e => { const x = extraSel(); if (x) { guarda(); x.camada = e.target.value; } };
+$('btDelExtra').onclick = () => { const x = extraSel(); if (!x || !confirm(`Remover a peça "${x.nome}"?`)) return; guarda(); aj().extras = extrasL().filter(e => e !== x); delete alvo()[peca]; peca = 'tronco'; montarPecas(); mostrar(); msg('Peça removida. Clique em 💾 Salvar no jogo para confirmar.', '#cbbbe8'); };
+// ---------- desenho ----------
+const ESC = () => Math.min(cv.height * 0.78 / 900, cv.width * (($('refLado').checked) ? 0.4 : 0.8) / 700);
+function base() { const lado = $('refLado').checked; return [cv.width * (lado ? 0.3 : 0.5), cv.height * 0.9]; }
+function retrato() { return bonImg(`img/retratos/${pers}.png`); }
+function pose() { if (anim !== 'montagem') return null; const P = bonPoseV3({ t: 0, arma: armaDe(), anim: 'parado' }); P.bob = 0; P.capa = 0.05; P.cab = 0; return P; }
+function desenhar() {
+  const W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  c.fillStyle = '#1c1428'; c.fillRect(0, 0, W, H);
+  const e = ESC(), [bx, by] = base(), R = retrato(), rv = val('ref');
+  c.strokeStyle = '#ffffff14'; c.beginPath(); c.moveTo(0, by); c.lineTo(W, by); c.stroke();
+  if ($('refOn').checked && bonOk(R)) { const h = 900 * e * rv.s, w = R.naturalWidth * h / R.naturalHeight, lado = $('refLado').checked;
+    c.save(); c.globalAlpha = lado ? 1 : $('refA').value / 100; const x = lado ? W * 0.74 : bx + rv.x * e; c.drawImage(R, x - w / 2, by + rv.y * e - h, w, h); c.restore(); }
+  const t = anim === 'montagem' ? 0 : tempo, an = anim === 'montagem' ? 'parado' : anim;
+  const k = an === 'atacar' ? (t * 0.9) % 1 : an === 'minerar' ? (t * 1.6) % 1 : 0;
+  marcas = {}; quadros = {};
+  c.save(); c.translate(bx, by); c.globalAlpha = $('bonA').value / 100;
+  if (an === 'montado') { c.fillStyle = '#5a3d2a'; c.fillRect(-260 * e, -330 * e, 520 * e, 70 * e); }
+  c.scale(e, e); if (an === 'montado') c.translate(0, -50);
+  desenharBoneco(c, { def: pers, arma: an === 'minerar' ? 'picareta' : armaDe(), anim: an, t, k: 1 - k, fase: t * 9, dir: 1, esc: 1, aj: aj(), marcas, quadros, pose: pose(), semPiscar: anim === 'montagem' });
+  c.restore();
+  // marcador da peça selecionada
+  for (const [nome, p] of Object.entries(marcas)) { const s = nome === peca; c.fillStyle = s ? '#ffd87a' : '#ffffff55'; c.strokeStyle = '#000'; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, s ? 7 : 4, 0, 7); c.fill(); c.stroke();
+    if (s) { c.font = 'bold 13px system-ui'; c.lineWidth = 3; c.strokeText(nomeK(nome), p.x + 10, p.y - 8); c.fillStyle = '#ffd87a'; c.fillText(nomeK(nome), p.x + 10, p.y - 8); } }
+  $('topo').textContent = `${nomeP(pers)} — ${ANIMS.find(a => a[0] === anim)[1]} — peça: ${nomeK(peca)}`;
+}
+let ult = performance.now();
+function loop(n) { const dt = Math.min(0.05, (n - ult) / 1000); ult = n; if (tocando) tempo += dt * (lento ? 0.25 : 1); desenhar(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+// ---------- mouse ----------
+cv.onpointerdown = ev => { const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let melhor = null, d0 = 18; const pa = marcas[peca]; if (pa && Math.hypot(pa.x - x, pa.y - y) < 26) melhor = peca;
+  else for (const [k, p] of Object.entries(marcas)) { const d = Math.hypot(p.x - x, p.y - y); if (d < d0) { d0 = d; melhor = k; } }
+  if (melhor && melhor !== peca) { peca = melhor; montarPecas(); mostrar(); }
+  guarda(); const v = val(peca); arrasto = { x, y, vx: v.x, vy: v.y, q: quadros[peca] ? DOMMatrix.fromMatrix(quadros[peca]) : null }; cv.setPointerCapture(ev.pointerId); };
+cv.onpointermove = ev => { if (!arrasto) return; const r = cv.getBoundingClientRect(), e = ESC(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  if (peca.startsWith('extra:') && arrasto.q) { const q = arrasto.q, dx = x - arrasto.x, dy = y - arrasto.y, det = q.a * q.d - q.b * q.c || 1;
+    const lx = (q.d * dx - q.c * dy) / det, ly = (-q.b * dx + q.a * dy) / det; const o = alvo()[peca] || (alvo()[peca] = {}); o.x = arrasto.vx + lx; o.y = arrasto.vy + ly; montarPecas(); mostrar(); return; }
+  muda(peca, 'x', arrasto.vx + (x - arrasto.x) / e); muda(peca, 'y', arrasto.vy + (y - arrasto.y) / e); };
+cv.onpointerup = () => arrasto = null;
+cv.onwheel = ev => { ev.preventDefault(); guarda(); const v = val(peca); if (ev.shiftKey) muda(peca, 's', Math.max(0.3, v.s * (ev.deltaY < 0 ? 1.02 : 0.98))); else muda(peca, 'r', v.r + (ev.deltaY < 0 ? 1 : -1) * Math.PI / 180 * 2); };
+addEventListener('keydown', ev => { if (ev.target.tagName === 'INPUT' && ev.target.type === 'number') return;
+  const v = val(peca), p = ev.shiftKey ? 10 : 1;
+  if (ev.ctrlKey && ev.key.toLowerCase() === 'z') { if (desfazer.length) { AJ = JSON.parse(desfazer.pop()); montarPecas(); mostrar(); } ev.preventDefault(); return; }
+  const acoes = { ArrowLeft: ['x', v.x - p], ArrowRight: ['x', v.x + p], ArrowUp: ['y', v.y - p], ArrowDown: ['y', v.y + p], q: ['r', v.r - Math.PI / 180 * p], e: ['r', v.r + Math.PI / 180 * p], '+': ['s', v.s + 0.01 * p], '=': ['s', v.s + 0.01 * p], '-': ['s', Math.max(0.3, v.s - 0.01 * p)] };
+  const a = acoes[ev.key] || acoes[ev.key.toLowerCase()]; if (a) { guarda(); muda(peca, a[0], a[1]); ev.preventDefault(); } });
+// ---------- início ----------
+fetch('/api/boneco-imagens').then(r => r.ok ? r.json() : {}).then(d => { Object.assign(BONECO_TROCA, d || {}); atualizaImg(); }).catch(() => { });
+fetch('/api/boneco-ajustes').then(r => r.ok ? r.json() : {}).then(d => { AJ = d || {}; montarPecas(); mostrar(); }).catch(() => { montarPecas(); mostrar(); });
+PERS.forEach(p => bonImg(`img/retratos/${p}.png`));
+montarPecas(); mostrar();
+</script></body></html>

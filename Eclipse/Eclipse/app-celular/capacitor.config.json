@@ -1,0 +1,26 @@
+{
+  "appId": "br.com.eclipse.portadores",
+  "appName": "Eclipse",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#07040c"
+  },
+  "ios": {
+    "backgroundColor": "#07040c",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#07040c",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": true
+    }
+  }
+}
